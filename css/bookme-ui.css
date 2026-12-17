@@ -1,0 +1,148 @@
+/* ==========================================================================
+   BookMe V1.5 — System-wide modern UI layer
+   Loaded AFTER appearance.css (via appearance_document(), so it reaches
+   admin, POS, login, public and every server-rendered page) and AFTER the
+   v3/v4/v5/v6 layers, so it wins where it intends to — and nowhere else.
+   Rules:
+   - No original stylesheet is edited. This file only adds.
+   - Colours come from the existing --ui-* tokens (light + dark), so dark
+     mode keeps working. Gradients use white text only on gradient fills.
+   - Nothing here changes layout structure, order, or functionality.
+     If this file fails to load, the app looks exactly like V1.4.
+   - Motion respects prefers-reduced-motion and body.bookme-motion-off.
+   ========================================================================== */
+:root{
+  --bmu-grad:linear-gradient(135deg,#6c45e3 0%,#365ed7 55%,#0ea5a4 100%);
+  --bmu-grad-warm:linear-gradient(135deg,#f59e0b 0%,#ec4899 100%);
+  --bmu-grad-green:linear-gradient(135deg,#10b981 0%,#0ea5a4 100%);
+  --bmu-grad-red:linear-gradient(135deg,#ef4444 0%,#f43f5e 100%);
+  --bmu-radius:20px; --bmu-radius-sm:14px;
+  --bmu-shadow:0 10px 30px rgba(37,23,92,.10), 0 2px 8px rgba(37,23,92,.06);
+  --bmu-shadow-lift:0 22px 48px rgba(37,23,92,.18), 0 6px 16px rgba(37,23,92,.10);
+  --bmu-ease:cubic-bezier(.22,1,.36,1);
+}
+
+/* ---------- Admin shell: sidebar icon chips + active glow -------------- */
+#admin-navigation nav a{transition:transform .25s var(--bmu-ease), background .2s ease, box-shadow .2s ease}
+#admin-navigation nav a:hover{transform:translateX(4px)}
+#admin-navigation nav a i{
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  width:30px;height:30px;border-radius:10px;font-size:13px;
+  background:var(--ui-accent-soft, #eeedff);color:var(--ui-accent-text, #4338ca);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:transform .25s var(--bmu-ease), background .2s ease, color .2s ease}
+#admin-navigation nav a:hover i{transform:rotate(-6deg) scale(1.08)}
+#admin-navigation nav a[aria-current="page"] i{background:var(--bmu-grad);color:#fff;box-shadow:0 6px 14px rgba(99,69,227,.40)}
+#admin-navigation nav a[aria-current="page"]{box-shadow:0 4px 14px rgba(99,69,227,.14)}
+/* Collapsed sidebar (desktop, persisted by js/bookme-ui.js) */
+body.bmu-sidebar-collapsed .workspace-sidebar{width:78px !important}
+body.bmu-sidebar-collapsed #admin-navigation nav a{font-size:0;justify-content:center;padding-left:8px;padding-right:8px}
+body.bmu-sidebar-collapsed #admin-navigation nav a i{font-size:14px;margin:0}
+body.bmu-sidebar-collapsed #admin-navigation nav > div > div,
+body.bmu-sidebar-collapsed .workspace-user > div,
+body.bmu-sidebar-collapsed .workspace-sidebar > div:first-child > a > div{display:none}
+body.bmu-sidebar-collapsed .workspace-user{justify-content:center}
+.bmu-sidebar-toggle{border:1px solid var(--ui-border,#dce2ef);background:var(--ui-surface,#fff);border-radius:12px;padding:8px 11px;font-size:14px;cursor:pointer;color:var(--ui-muted,#53627b);transition:transform .2s var(--bmu-ease), box-shadow .2s ease}
+.bmu-sidebar-toggle:hover{transform:translateY(-1px);box-shadow:var(--bmu-shadow)}
+.bmu-jump{border:1px solid var(--ui-border,#dce2ef);background:var(--ui-raised,#f8f9fe);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--ui-muted,#53627b);cursor:pointer}
+.bmu-jump:hover{box-shadow:var(--bmu-shadow)}
+.bmu-jump kbd{font-family:inherit;background:var(--ui-surface,#fff);border:1px solid var(--ui-border,#dce2ef);border-bottom-width:2px;border-radius:6px;padding:1px 5px;margin-left:6px}
+
+/* ---------- Topbar: glass + gradient title accent ----------------------- */
+.workspace-topbar{backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);box-shadow:0 1px 0 var(--ui-border,#dce2ef), 0 10px 30px rgba(37,23,92,.06)}
+.workspace-topbar h2{background:linear-gradient(120deg,var(--ui-text,#18213a) 30%,#6c45e3 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-theme="dark"] .workspace-topbar h2{background:linear-gradient(120deg,#ecf1fc 30%,#c4beff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ---------- Cards system-wide (admin main, POS, public) ----------------- */
+.bookme-admin main .bg-white.rounded-xl,
+.bookme-admin main .bg-white.rounded-2xl{
+  border-radius:var(--bmu-radius);box-shadow:var(--bmu-shadow);
+  transition:transform .35s var(--bmu-ease), box-shadow .35s var(--bmu-ease)}
+.bookme-admin main .bg-white.rounded-xl:hover,
+.bookme-admin main .bg-white.rounded-2xl:hover{transform:translateY(-3px);box-shadow:var(--bmu-shadow-lift)}
+/* Hero + stats get a soft glow corner (dashboard, the first thing seen) */
+.workspace-hero{box-shadow:var(--bmu-shadow)}
+.workspace-hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.28),transparent 70%);pointer-events:none}
+.workspace-stats > div{transition:transform .35s var(--bmu-ease), box-shadow .35s var(--bmu-ease)}
+.workspace-stats > div:hover{transform:translateY(-4px);box-shadow:var(--bmu-shadow-lift)}
+
+/* ---------- Buttons: gradient families, press physics ------------------- */
+.bookme-admin .bg-brand-600,.bookme-admin .bg-blue-600{background:linear-gradient(135deg,#6c45e3,#365ed7) !important;box-shadow:0 8px 20px rgba(99,69,227,.35) !important}
+.bookme-admin .bg-indigo-600{background:linear-gradient(135deg,#6366f1,#7c3aed) !important;box-shadow:0 8px 20px rgba(99,102,241,.35) !important}
+.bookme-admin .bg-purple-600{background:linear-gradient(135deg,#9333ea,#ec4899) !important;box-shadow:0 8px 20px rgba(147,51,234,.35) !important}
+.bookme-admin .bg-green-600,.bookme-admin .bg-emerald-600{background:var(--bmu-grad-green) !important;box-shadow:0 8px 20px rgba(16,185,129,.30) !important}
+.bookme-admin .bg-red-600,.bookme-admin .bg-rose-600{background:var(--bmu-grad-red) !important;box-shadow:0 8px 20px rgba(239,68,68,.30) !important}
+.bookme-admin button:active,.bookme-admin a:active{transform:scale(.97)}
+.bookme-admin button{transition:transform .15s var(--bmu-ease), box-shadow .2s ease, filter .2s ease}
+/* Login / public primary buttons get the same treatment */
+body:not(.bookme-admin) .bg-blue-600,body:not(.bookme-admin) .bg-primary{background:linear-gradient(135deg,#6c45e3,#365ed7) !important;box-shadow:0 8px 20px rgba(99,69,227,.35) !important}
+body:not(.bookme-admin) button:active{transform:scale(.97)}
+
+/* ---------- Inputs: softer, clearer focus ------------------------------- */
+.bookme-admin main input,.bookme-admin main select,.bookme-admin main textarea,
+.workspace-login input,.workspace-login select,.workspace-login textarea{border-radius:12px !important;transition:border-color .2s ease, box-shadow .2s ease, transform .2s var(--bmu-ease)}
+.bookme-admin main input:hover,.bookme-admin main select:hover,.bookme-admin main textarea:hover{border-color:#a5b4fc}
+.bookme-admin main input:focus,.bookme-admin main select:focus,.bookme-admin main textarea:focus{transform:translateY(-1px)}
+
+/* ---------- Tables: wrapped, rounded, row glow --------------------------- */
+.bmu-table-wrap{overflow-x:auto;border:1px solid var(--ui-border,#dce2ef);border-radius:var(--bmu-radius);box-shadow:var(--bmu-shadow);background:var(--ui-surface,#fff)}
+.bmu-table-wrap table{margin:0}
+.bmu-table-wrap th{white-space:nowrap}
+.bookme-admin main table th{padding-top:12px;padding-bottom:12px}
+.bookme-admin main table td{padding-top:10px;padding-bottom:10px}
+
+/* ---------- New reusable components (views can adopt these) ------------- */
+.bmu-card{background:var(--ui-surface,#fff);border:1px solid var(--ui-border,#dce2ef);border-radius:var(--bmu-radius);box-shadow:var(--bmu-shadow);padding:22px;transition:transform .35s var(--bmu-ease), box-shadow .35s var(--bmu-ease)}
+.bmu-card:hover{transform:translateY(-3px);box-shadow:var(--bmu-shadow-lift)}
+.bmu-card--gradient{background:var(--bmu-grad);color:#fff;border:0;box-shadow:0 20px 44px rgba(99,69,227,.35)}
+.bmu-card--gradient p,.bmu-card--gradient h2,.bmu-card--gradient h3{color:#fff}
+.bmu-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid transparent;transition:transform .15s var(--bmu-ease), box-shadow .2s ease, filter .2s ease;text-decoration:none}
+.bmu-btn:active{transform:scale(.97)}
+.bmu-btn--primary{background:var(--bmu-grad);color:#fff;box-shadow:0 10px 22px rgba(99,69,227,.35)}
+.bmu-btn--primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.bmu-btn--ghost{background:var(--ui-raised,#f8f9fe);color:var(--ui-text,#18213a);border-color:var(--ui-border,#dce2ef)}
+.bmu-btn--ghost:hover{box-shadow:var(--bmu-shadow)}
+.bmu-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;font-size:12px;font-weight:800;background:var(--ui-accent-soft,#eeedff);color:var(--ui-accent-text,#4338ca);border:1px solid rgba(124,58,237,.20)}
+.bmu-badge--green{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.bmu-badge--amber{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.bmu-badge--red{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.bmu-section-title{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ui-muted,#53627b);margin-bottom:10px}
+.bmu-empty{padding:36px 20px;text-align:center;color:var(--ui-muted,#53627b);border:1px dashed var(--ui-border,#dce2ef);border-radius:var(--bmu-radius);background:var(--ui-raised,#f8f9fe)}
+.bmu-progress{height:10px;border-radius:9999px;background:var(--ui-raised,#f8f9fe);overflow:hidden}
+.bmu-progress > div{height:100%;border-radius:9999px;background:var(--bmu-grad);transition:width .6s var(--bmu-ease)}
+.bmu-shimmer{position:relative;overflow:hidden;background:var(--ui-raised,#f8f9fe)}
+.bmu-shimmer::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:bmu-shimmer 1.8s infinite}
+@keyframes bmu-shimmer{to{transform:translateX(100%)}}
+
+/* ---------- Login card: gradient top bar -------------------------------- */
+.workspace-login .login-card{position:relative;overflow:hidden}
+.workspace-login .login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--bmu-grad)}
+
+/* ---------- Page enter: gentle stagger ---------------------------------- */
+.bookme-admin main > div{animation:bmu-rise .5s var(--bmu-ease) both}
+.bookme-admin main > div:nth-child(2){animation-delay:.05s}
+.bookme-admin main > div:nth-child(3){animation-delay:.10s}
+.bookme-admin main > div:nth-child(4){animation-delay:.15s}
+.bookme-admin main > div:nth-child(5){animation-delay:.20s}
+@keyframes bmu-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- Responsive: cards breathe on small screens ------------------ */
+@media (max-width:767px){
+  .bookme-admin main .bg-white.rounded-xl,.bookme-admin main .bg-white.rounded-2xl{border-radius:16px}
+  .bmu-card{padding:16px}
+  .bmu-jump span{display:none}
+  body.bmu-sidebar-collapsed .workspace-sidebar{width:78px !important}
+}
+
+/* ---------- Print + reduced motion: decoration must never break output -- */
+@media print{
+  .bmu-card,.bookme-admin main .bg-white.rounded-xl{box-shadow:none !important;transform:none !important}
+  .workspace-topbar{backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .bookme-admin main > div,.bmu-shimmer::after{animation:none !important}
+  .bookme-admin main .bg-white.rounded-xl,.bmu-card,#admin-navigation nav a{transition:none !important}
+}
+body.bookme-motion-off .bookme-admin main > div{animation:none !important}
+body.bookme-motion-off .bmu-shimmer::after{animation:none !important}

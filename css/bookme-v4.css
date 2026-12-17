@@ -1,0 +1,21 @@
+/* BookMe v4 — extra 3D/motion pieces. Layered on bookme-3d.css, same rules:
+   transform-only animation, and motion-off / reduced-motion disables it. */
+.bm4-flip{perspective:1000px;cursor:pointer}
+.bm4-flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.bm4-flip.is-flipped .bm4-flip-inner{transform:rotateY(180deg)}
+.bm4-flip-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bm4-flip-back{position:absolute;inset:0;transform:rotateY(180deg)}
+.bm4-timeline{position:relative;padding-left:26px}
+.bm4-timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(180deg,#2563eb,#7c3aed,#ec4899)}
+.bm4-timeline-item{position:relative;padding-bottom:16px}
+.bm4-timeline-item::before{content:"";position:absolute;left:-22px;top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.4)}
+.bm4-ring{width:110px;height:110px}
+.bm4-ring-bar{fill:none;stroke:url(#bm4RingGrad);stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.bm4-ring-track{fill:none;stroke:#e2e8f0;stroke-width:9}
+.bm4-ring-label{font-weight:800;font-size:18px;fill:#0f172a;text-anchor:middle;dominant-baseline:middle}
+.bm4-stat-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.bm4-stat-strip>*{scroll-snap-align:start;flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){
+  .bm4-flip-inner{transition:none}
+}
+body.bookme-motion-off .bm4-flip-inner{transition:none}

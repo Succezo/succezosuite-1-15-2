@@ -1,0 +1,16 @@
+{
+  "name": "succezosuite-assets",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-assets.cjs && tailwindcss -c tailwind.config.cjs -i css/source.css -o css/app.css --minify",
+    "test:browser": "node tests/browser.cjs",
+    "test:seo": "node tests/seo.cjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "playwright": "1.64.1",
+    "tailwindcss": "3.4.19",
+    "web-vitals": "6.2.3"
+  }
+}

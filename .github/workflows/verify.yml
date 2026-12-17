@@ -1,0 +1,80 @@
+name: Application and SEO regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:9.7.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-disposable-password
+          MYSQL_DATABASE: bookme_ci
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: bookme_ci
+      DB_USER: root
+      DB_PASS: ci-disposable-password
+      APP_ENV: test
+      APP_URL: http://127.0.0.1:8090
+      RUM_ENABLED: 'true'
+      BOOKME_TEST_DATABASE: bookme_ci
+      BOOKME_ADMIN_EMAIL: ci@example.test
+      BOOKME_ADMIN_PASSWORD: ci-only-test-password-826431
+      BOOKME_TEST_EMAIL: ci@example.test
+      BOOKME_TEST_PASSWORD: ci-only-test-password-826431
+      BOOKME_TEST_URL: http://127.0.0.1:8090
+      BOOKME_RUM_TEST_URL: http://127.0.0.1:8090
+      BOOKME_PHP_BINARY: php
+      BOOKME_BROWSER_CHANNEL: chromium
+      SESSION_SAVE_PATH: /tmp/bookme-ci-sessions
+      RATE_LIMIT_DIR: /tmp/bookme-ci-rate-limits
+      TRUSTED_PROXIES: 127.0.0.1
+      MEDIA_STORAGE_PATH: /tmp/bookme-ci-media
+      BOOKME_TEST_MEDIA_DIR: /tmp/bookme-ci-media
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, mbstring, curl, fileinfo, openssl, gd, dom
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: php scripts/check.php && php scripts/install.php && php scripts/upgrade-shop.php && php scripts/upgrade-business.php
+      - run: php -S 127.0.0.1:8090 router.php > /tmp/bookme-http.log 2>&1 &
+      - run: python3 tests/smoke.py && php tests/domain.php && node tests/browser.cjs
+      - run: php tests/pos-access.php && python3 tests/pos-session.py
+      - run: python3 tests/pos-http.py
+      - run: php tests/auth-policy.php && python3 tests/rate-limit.py && python3 tests/auth-security.py && python3 tests/public-security.py
+      - run: php tests/tenant-domain.php && python3 tests/tenant-http.py && php tests/payment-policy.php && php tests/refund-policy.php
+      - run: php tests/migrations.php
+      - run: php tests/environment-policy.php
+      - run: php tests/appearance-policy.php
+      - run: php tests/billing-policy.php && python3 tests/billing-concurrency.py
+      - run: node tests/billing-browser.cjs
+      - run: php tests/roles-policy.php && python3 tests/roles-http.py && php tests/shipment-policy.php
+      - run: python3 tests/admin-api.py
+      - run: python3 tests/page-slugs.py
+      - run: python3 tests/chat-http.py && node tests/chat-browser.cjs
+      - run: python3 tests/whatsapp-http.py
+      - run: python3 tests/mailer.py
+      - run: python3 tests/media-http.py
+      - run: node tests/media-browser.cjs
+      - run: php tests/oauth-policy.php && python3 tests/oauth-http.py && python3 tests/oauth-refresh.py && php tests/provider-contracts.php
+      - run: node tests/oauth-browser.cjs
+      - run: php tests/contact-imports.php
+      - run: node tests/contact-browser.cjs
+      - run: php tests/seo-fixtures.php && php tests/content-policy.php && php tests/seo-policy.php && php tests/images.php
+      - run: node tests/appearance-browser.cjs
+      - run: node tests/branding-shop-browser.cjs
+      - run: python3 tests/discovery.py && node tests/seo.cjs && node tests/default-home.cjs && python3 tests/shop.py && node tests/observability.cjs && node tests/performance.cjs

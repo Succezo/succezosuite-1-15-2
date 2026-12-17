@@ -1,0 +1,12 @@
+.git
+.installed
+.env*
+config/env.php
+backups
+cache
+logs
+sessions
+uploads
+data/media
+outputs
+node_modules

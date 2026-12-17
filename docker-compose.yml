@@ -1,0 +1,63 @@
+services:
+  bookme-app:
+    build: .
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:-}
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      SEARCH_CONSOLE_VERIFICATION: ${SEARCH_CONSOLE_VERIFICATION:-}
+      BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+      RUM_ENABLED: ${RUM_ENABLED:-false}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+      CRON_SECRET: ${CRON_SECRET:-}
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-28800}
+      SESSION_SAVE_PATH: /var/lib/bookme/sessions
+      RATE_LIMIT_DIR: /var/lib/bookme/rate-limits
+      MEDIA_STORAGE_PATH: /var/lib/bookme/media
+      DB_HOST: bookme-db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-bookme}
+      DB_USER: ${DB_USER:-bookme}
+      DB_PASS: ${DB_PASS:?Set DB_PASS in .env}
+    volumes:
+      - bookme-uploads:/var/www/html/uploads
+      - bookme-cache:/var/www/html/cache
+      - bookme-media:/var/lib/bookme/media
+      - bookme-sessions:/var/lib/bookme/sessions
+      - bookme-rate-limits:/var/lib/bookme/rate-limits
+    depends_on:
+      bookme-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bookme-db:
+    image: ${MYSQL_IMAGE:-mysql:9.7.4}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:?Set DB_ROOT_PASS in .env}
+      MYSQL_DATABASE: ${DB_NAME:-bookme}
+      MYSQL_USER: ${DB_USER:-bookme}
+      MYSQL_PASSWORD: ${DB_PASS:?Set DB_PASS in .env}
+    volumes:
+      # New volume: never attach an old MySQL data directory to 9.7.
+      - bookme-db-current-data:/var/lib/mysql
+      - ./database/schema_current.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  bookme-db-current-data:
+  bookme-uploads:
+  bookme-cache:
+  bookme-media:
+  bookme-sessions:
+  bookme-rate-limits:

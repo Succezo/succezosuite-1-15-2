@@ -1,0 +1,16 @@
+/* BookMe v5 — system-wide polish, additive only.
+   1) Visible keyboard focus (accessibility gap: 3D buttons hid focus).
+   2) Print: invoices/receipts hide sidebar + topbar so they print cleanly.
+   3) Language switcher is a JS nav translation (see js/bookme-v5.js) —
+      it translates only the admin sidebar labels, which is stated honestly
+      in UPGRADE_V5.md; it does not claim to translate the whole app. */
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+.bm5-lang { font-size: 12px; padding: 4px 8px; border: 1px solid #e5e7eb; border-radius: 999px; background: #fff; cursor: pointer; }
+@media print {
+  #admin-navigation, .workspace-topbar, .bm3d-orb, .btn-3d { display: none !important; }
+  body { background: #fff !important; }
+  .bm3d, .bm3d-hero { box-shadow: none !important; border: 1px solid #ddd !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bm3d, .bm3d-hero { transition: none !important; animation: none !important; }
+}

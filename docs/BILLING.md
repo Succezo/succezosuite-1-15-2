@@ -1,0 +1,15 @@
+# Billing payment contract
+
+Each administrator owns an independent business. Invoice reads, manual payments and billing reports use that authenticated business.
+
+`POST /api/billing.php?action=payment` requires a session or permitted API principal, the existing CSRF proof where applicable, `invoice_id`, a positive `amount` with at most two decimal places, and a supported `method` (`cash`, `upi`, `card`, `bank_transfer`, `cheque`, `other`). Supply a stable `Idempotency-Key` header or `idempotency_key` form field containing 16–128 ASCII letters, digits, underscores or hyphens. Retain the same key across retries of the same payment. A new intentional payment needs a new key.
+
+An exact retry returns success without changing the balance or adding another ledger/audit entry, including after the invoice is paid or a refund is recorded. Reusing that key for another invoice, amount or method returns 409. Invalid input or an amount above the remaining balance returns 422; an invoice outside the business returns 404; GET mutations return 405. Updates, ledger entries and audit records commit together, including when invoked inside an existing transaction. Concurrent requests serialize on the business and invoice. Trusted CLI callers can omit the key for compatibility, but retryable jobs must provide one to obtain deduplication.
+
+Invoices default to the owning business's configured currency and retain it on their payment records and public display. Creation can specify an explicit three-letter currency code. The current ledger retains its existing two-decimal amount convention; currencies with other minor-unit rules are not yet fully supported. Existing records are not converted or relabelled.
+
+`GET /api/billing.php?action=stats` returns a `by_currency` map with receivables, `monthly_gross`, `monthly_refunded` and `monthly_collected` (gross minus completed refunds). The scalar monetary fields select only the business's configured `currency`. No exchange rate or cross-currency total is inferred. Monthly boundaries follow the database calendar, as in the existing application; historical business timezone normalization remains open. Completed records without matching ownership/invoice/currency relationships are excluded and surfaced through `reconciliation_required`. Legacy reconciliation still needs operator review.
+
+The billing and reports screens display each saved currency separately. The public invoice requires its existing random capability or authorized access and uses local styles. Initial invoice creation itself does not yet have a persistent request key. Gateway verification, external refund recovery, legacy POS refunds/voids and live provider tests have separate remaining gates in [PRODUCTION_REMEDIATION.md](PRODUCTION_REMEDIATION.md).
+
+Local regression evidence: `tests/billing-policy.php`, `tests/billing-concurrency.py`, `tests/tenant-http.py` and `tests/billing-browser.cjs`. These use a disposable MySQL database and local HTTP/browser traffic. They do not send real payments, refunds or mail.

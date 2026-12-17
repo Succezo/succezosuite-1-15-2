@@ -1,0 +1,20 @@
+{
+    "name": "succezo/succezosuite",
+    "description": "SuccezoSuite booking and business management application",
+    "type": "project",
+    "require": {
+        "php": "^8.5",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-curl": "*",
+        "ext-fileinfo": "*",
+        "ext-dom": "*",
+        "ext-gd": "*",
+        "ext-openssl": "*",
+        "ext-json": "*"
+    },
+    "scripts": {
+        "check": "@php scripts/check.php"
+    }
+}
